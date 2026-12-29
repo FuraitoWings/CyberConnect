@@ -133,6 +133,7 @@ if (!(Test-Path $HostsFile))
 Write-Info "Reading hosts file..."
 
 $HostsContent = Get-Content $HostsFile
+$PendingEntries = @()
 
 
 foreach ($Entry in $Entries)
@@ -156,14 +157,38 @@ foreach ($Entry in $Entries)
 
 
     Write-Info "Adding $HostName"
+    $PendingEntries += $Entry
+}
 
+if ($PendingEntries.Count -gt 0)
+{
+    $LinesToAdd = $PendingEntries | ForEach-Object {
+        "$($_.IP)`t$($_.Host)"
+    }
 
-    Add-Content `
-        -Path $HostsFile `
-        -Value "$IP`t$HostName"
+    $MaxAttempts = 5
+    for ($Attempt = 1; $Attempt -le $MaxAttempts; $Attempt++)
+    {
+        try
+        {
+            Add-Content -Path $HostsFile -Value $LinesToAdd
+            break
+        }
+        catch [System.IO.IOException]
+        {
+            if ($Attempt -eq $MaxAttempts)
+            {
+                throw "Unable to update the hosts file because another process is locking it. Close any program editing the file and rerun this script. $($_.Exception.Message)"
+            }
 
+            Start-Sleep -Milliseconds (200 * $Attempt)
+        }
+    }
 
-    Write-Success "$HostName added"
+    foreach ($Entry in $PendingEntries)
+    {
+        Write-Success "$($Entry.Host) added"
+    }
 }
 
 

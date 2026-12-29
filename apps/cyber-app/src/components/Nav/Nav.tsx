@@ -1,4 +1,5 @@
 import { useAuth } from "../../auth/AuthProvider";
+import { Link } from "react-router-dom";
 import image from "../../assets/logo.png";
 import styles from "./Nav.module.css";
 
@@ -19,13 +20,13 @@ export function Nav({ children }: { children: React.ReactNode }) {
       <div className={styles.navContent}>
         <nav className={styles.navLinks}>
           <ul>
-            <li><a href="/">Home</a></li>
-            <li><a href="/asset">Assets</a></li>
-            <li><a href="/vulnerabilities">Vulnerabilities</a></li>
-            <li><a href="/reports">Reports</a></li>
-            <li><a href="/osint">OSINT</a></li>
-            <li><a href="/integrations">Integrations</a></li>
-            <li><a href="/profile">Profile</a></li>
+            <li><Link to="/">Home</Link></li>
+            <li><Link to="/asset">Assets</Link></li>
+            <li><Link to="/vulnerabilities">Vulnerabilities</Link></li>
+            <li><Link to="/reports">Reports</Link></li>
+            <li><Link to="/osint">OSINT</Link></li>
+            <li><Link to="/integrations">Integrations</Link></li>
+            <li><Link to="/profile">Profile</Link></li>
           </ul>
         </nav>
         <div className={styles.content}>
